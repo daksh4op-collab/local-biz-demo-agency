@@ -155,7 +155,13 @@ def query_overpass(query: str) -> list[dict]:
     return payload.get("elements", [])
 
 
-def fetch_leads(city: str, niches: list[str], limit: int, mobile_only: bool = True) -> list[dict[str, str]]:
+def fetch_leads(
+    city: str,
+    niches: list[str],
+    limit: int,
+    mobile_only: bool = True,
+    require_email: bool = False,
+) -> list[dict[str, str]]:
     """Fetch qualifying independent businesses balanced across requested niches."""
     bbox = CITY_BBOXES[city.lower()]
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -176,7 +182,9 @@ def fetch_leads(city: str, niches: list[str], limit: int, mobile_only: bool = Tr
             phone = normalize_phone(raw_phone)
             mobile = is_indian_mobile(phone)
             email = (tags.get("email") or tags.get("contact:email") or "").strip()
-            if mobile_only and not mobile:
+            if require_email and not email:
+                continue
+            if mobile_only and not require_email and not mobile:
                 continue
             if not phone and not email:
                 continue
@@ -259,10 +267,17 @@ def main() -> None:
     parser.add_argument("--niches", nargs="+", default=["clinic", "salon", "fitness", "cafe", "coaching"], choices=sorted(NICHE_TAGS))
     parser.add_argument("--limit", type=int, default=25)
     parser.add_argument("--include-landline", action="store_true")
+    parser.add_argument("--require-email", action="store_true")
     parser.add_argument("--out-dir", default="data")
     args = parser.parse_args()
 
-    leads = fetch_leads(args.city, args.niches, args.limit, mobile_only=not args.include_landline)
+    leads = fetch_leads(
+        args.city,
+        args.niches,
+        args.limit,
+        mobile_only=not args.include_landline,
+        require_email=args.require_email,
+    )
     added, total = merge_and_save(leads, Path(args.out_dir))
     print(f"Fetched {len(leads)} qualifying leads in {args.city}; added {added} new (total {total}).")
 
