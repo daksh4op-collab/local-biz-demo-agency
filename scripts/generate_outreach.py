@@ -42,7 +42,7 @@ def main() -> None:
     parser.add_argument("--leads", default="data/leads.csv")
     parser.add_argument("--base-url", required=True, help="Public GitHub Pages/Vercel base URL, e.g. https://user.github.io/repo")
     parser.add_argument("--price-inr", type=int, default=2000)
-    parser.add_argument("--sender-name", default="")
+    parser.add_argument("--sender-name", default="VithiPages")
     parser.add_argument("--upi-note", default="via UPI")
     parser.add_argument("--out", default="outreach/daily_outreach.md")
     args = parser.parse_args()
@@ -57,17 +57,20 @@ def main() -> None:
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    sections = ["# Daily Outreach Queue\n"]
+    sections = ["# Daily Outreach Queue (VithiPages)\n"]
     for idx, lead in enumerate(leads, start=1):
         pitch = build_pitch(lead, args.base_url, args.price_inr, args.sender_name, args.upi_note)
         wa_digits = format_whatsapp_number(lead.get("phone", ""))
         wa_click = f"https://wa.me/{wa_digits}?text={quote(pitch)}" if len(wa_digits) >= 10 else "N/A"
         demo_url = f"{args.base_url.rstrip('/')}/demos/{lead['slug']}/"
+        subject = f"Live website preview for {lead['name']} ({lead['locality']})"
+        email_addr = lead.get("email") or "N/A"
 
         sections.append(
             f"## {idx}. {lead['name']} ({lead['niche']} · {lead['locality']})\n"
             f"- **Phone:** {lead.get('phone') or 'N/A'}\n"
-            f"- **Email:** {lead.get('email') or 'N/A'}\n"
+            f"- **Email:** {email_addr}\n"
+            f"- **Email Subject:** {subject}\n"
             f"- **Live Demo:** {demo_url}\n"
             f"- **Click-to-WhatsApp:** {wa_click}\n\n"
             f"```text\n{pitch}\n```\n"
