@@ -39,7 +39,9 @@ CHAIN_KEYWORDS = (
     "apollo", "manipal", "fortis", "cult.fit", "gold's gym", "snap fitness",
     "ylg", "lakme", "naturals", "green trends", "vlcc", "starbucks", "ccd",
     "cafe coffee day", "ibaco", "base educational", "nationwide", "beyond smiles",
+    "smart bazaar", "big bazaar", "ktm",
 )
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 CSV_FIELDS = [
     "slug",
@@ -108,13 +110,38 @@ def build_overpass_query(bbox: tuple[float, float, float, float], niche: str) ->
     return f"[out:json][timeout:45];\n(\n{joined}\n);\nout center tags;"
 
 
+def build_broad_email_query(bbox: tuple[float, float, float, float]) -> str:
+    """Query any Bengaluru local business with an email tag in OSM."""
+    s, w, n, e = bbox
+    return (
+        f"[out:json][timeout:45];\n(\n"
+        f'  node["email"]["name"]({s},{w},{n},{e});\n'
+        f'  way["email"]["name"]({s},{w},{n},{e});\n'
+        f'  node["contact:email"]["name"]({s},{w},{n},{e});\n'
+        f'  way["contact:email"]["name"]({s},{w},{n},{e});\n'
+        f");\nout center tags;"
+    )
+
+
 def infer_niche(tags: dict[str, str]) -> str:
     """Map OSM tags back to a friendly template niche."""
     for niche, pairs in NICHE_TAGS.items():
         for key, val in pairs:
             if tags.get(key) == val:
                 return niche
-    return "local"
+    amenity = tags.get("amenity", "")
+    shop = tags.get("shop", "")
+    if amenity in ("restaurant", "fast_food", "ice_cream") or shop in ("confectionery", "pastry"):
+        return "cafe"
+    if amenity in ("hospital", "pharmacy", "veterinary") or tags.get("healthcare"):
+        return "clinic"
+    if amenity in ("school", "college", "kindergarten", "training"):
+        return "coaching"
+    if tags.get("leisure") or tags.get("sport"):
+        return "fitness"
+    if shop in ("cosmetics", "jewelry", "boutique", "tailor", "tattoo"):
+        return "salon"
+    return "service"
 
 
 def format_address(tags: dict[str, str], city: str) -> tuple[str, str]:
@@ -161,16 +188,25 @@ def fetch_leads(
     limit: int,
     mobile_only: bool = True,
     require_email: bool = False,
+    broad_email: bool = False,
+    existing_slugs: set[str] | None = None,
 ) -> list[dict[str, str]]:
     """Fetch qualifying independent businesses balanced across requested niches."""
     bbox = CITY_BBOXES[city.lower()]
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     per_niche = max(1, (limit + len(niches) - 1) // len(niches))
     results: list[dict[str, str]] = []
-    seen_slugs: set[str] = set()
+    seen_slugs: set[str] = set(existing_slugs or ())
 
-    for niche in niches:
-        elements = query_overpass(build_overpass_query(bbox, niche))
+    queries: list[tuple[str, int]] = (
+        [("broad", limit)]
+        if broad_email
+        else [(niche, per_niche) for niche in niches]
+    )
+
+    for qname, q_limit in queries:
+        ql = build_broad_email_query(bbox) if qname == "broad" else build_overpass_query(bbox, qname)
+        elements = query_overpass(ql)
         niche_count = 0
         for elem in elements:
             tags = elem.get("tags", {})
@@ -181,10 +217,11 @@ def fetch_leads(
             raw_phone = tags.get("phone") or tags.get("contact:phone") or tags.get("contact:mobile") or ""
             phone = normalize_phone(raw_phone)
             mobile = is_indian_mobile(phone)
-            email = (tags.get("email") or tags.get("contact:email") or "").strip()
-            if require_email and not email:
+            raw_email = (tags.get("email") or tags.get("contact:email") or "").strip()
+            email = raw_email if EMAIL_RE.match(raw_email) else ""
+            if (require_email or broad_email) and not email:
                 continue
-            if mobile_only and not require_email and not mobile:
+            if mobile_only and not require_email and not broad_email and not mobile:
                 continue
             if not phone and not email:
                 continue
@@ -196,7 +233,7 @@ def fetch_leads(
             base_slug = slugify(f"{name}-{city}")
             slug = base_slug
             if slug in seen_slugs:
-                slug = f"{base_slug}-{elem.get('id', '')}"
+                continue
             seen_slugs.add(slug)
 
             center = elem.get("center", {})
@@ -224,7 +261,7 @@ def fetch_leads(
                 }
             )
             niche_count += 1
-            if niche_count >= per_niche or len(results) >= limit:
+            if niche_count >= q_limit or len(results) >= limit:
                 break
         if len(results) >= limit:
             break
@@ -268,8 +305,15 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=25)
     parser.add_argument("--include-landline", action="store_true")
     parser.add_argument("--require-email", action="store_true")
+    parser.add_argument("--broad-email", action="store_true")
     parser.add_argument("--out-dir", default="data")
     args = parser.parse_args()
+
+    existing_slugs: set[str] = set()
+    csv_path = Path(args.out_dir) / "leads.csv"
+    if csv_path.exists():
+        with csv_path.open("r", newline="", encoding="utf-8") as fh:
+            existing_slugs = {r["slug"] for r in csv.DictReader(fh) if r.get("slug")}
 
     leads = fetch_leads(
         args.city,
@@ -277,6 +321,8 @@ def main() -> None:
         args.limit,
         mobile_only=not args.include_landline,
         require_email=args.require_email,
+        broad_email=args.broad_email,
+        existing_slugs=existing_slugs,
     )
     added, total = merge_and_save(leads, Path(args.out_dir))
     print(f"Fetched {len(leads)} qualifying leads in {args.city}; added {added} new (total {total}).")
