@@ -30,11 +30,11 @@ jobs:
         run: |
           CITY="${{ github.event.inputs.city || 'bengaluru' }}"
           python3 scripts/lead_finder.py --city "$CITY" --niches clinic salon fitness cafe coaching --limit 25
-          python3 scripts/lead_finder.py --city "$CITY" --niches clinic salon fitness cafe coaching --limit 25 --require-email
+          python3 scripts/lead_finder.py --city "$CITY" --broad-email --limit 25
 
       - name: Generate tailored demo sites
         run: |
-          python3 scripts/generate_demo.py --leads data/leads.csv --out-dir docs --limit 100
+          python3 scripts/generate_demo.py --leads data/leads.csv --out-dir docs --limit 150
 
       - name: Commit updated leads and demos
         run: |
