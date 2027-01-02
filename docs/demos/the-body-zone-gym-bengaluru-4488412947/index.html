@@ -3,181 +3,438 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The body zone gym | Bengaluru</title>
+  <title>The body zone gym · Bengaluru</title>
   <style>
     :root {
       --accent: #c2410c;
+      --accent-dark: #9a3412;
       --accent-soft: #ffedd5;
       --ink: #0f172a;
       --muted: #475569;
       --bg: #f8fafc;
       --card: #ffffff;
+      --border: #e2e8f0;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       color: var(--ink);
       background: var(--bg);
       line-height: 1.6;
+      padding-bottom: 4.5rem;
     }
-    .preview-banner {
+    .preview-bar {
       background: #0f172a;
-      color: #f8fafc;
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      padding: 0.6rem 1rem;
       text-align: center;
-      font-size: 0.85rem;
-      padding: 0.55rem 1rem;
     }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 0 1.25rem; }
+    .preview-bar strong { color: #ffffff; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 0 1.25rem; }
     header {
-      background: var(--card);
-      border-bottom: 1px solid #e2e8f0;
-      padding: 1rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
     .nav {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
-      flex-wrap: wrap;
+      padding: 0.85rem 0;
     }
-    .brand { font-weight: 700; font-size: 1.15rem; }
-    .badge {
-      background: var(--accent-soft);
-      color: var(--accent);
+    .brand { font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; }
+    .nav-links { display: flex; gap: 1.1rem; align-items: center; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .nav-links a.nav-cta {
+      background: var(--accent);
+      color: #fff;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
       font-weight: 600;
-      font-size: 0.8rem;
-      padding: 0.3rem 0.7rem;
-      border-radius: 999px;
     }
     .hero {
-      padding: 3.5rem 0 2.75rem;
+      background: linear-gradient(135deg, #431407 0%, #c2410c 100%);
+      color: #ffffff;
+      padding: 3.25rem 0 3.5rem;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    .pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
     }
     .hero h1 {
-      font-size: clamp(1.9rem, 4vw, 2.75rem);
-      line-height: 1.15;
-      margin: 0.8rem 0 1rem;
+      font-size: clamp(1.9rem, 4.2vw, 2.9rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.9rem;
     }
     .hero p {
-      color: var(--muted);
-      font-size: 1.08rem;
-      max-width: 640px;
-      margin-bottom: 1.6rem;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 1.03rem;
+      margin-bottom: 1.5rem;
     }
-    .actions { display: flex; gap: 0.85rem; flex-wrap: wrap; }
+    .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
     .btn {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       text-decoration: none;
       font-weight: 600;
-      padding: 0.85rem 1.35rem;
+      padding: 0.85rem 1.3rem;
       border-radius: 10px;
-      transition: transform 0.15s ease;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
     }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: var(--accent); color: #ffffff; }
-    .btn-secondary {
-      background: var(--card);
-      color: var(--ink);
-      border: 1px solid #cbd5e1;
+    .btn-light { background: #ffffff; color: var(--ink); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
     }
-    section { padding: 2.25rem 0; }
-    .section-title { font-size: 1.4rem; margin-bottom: 1.1rem; }
-    .grid {
+    .btn-accent { background: var(--accent); color: #ffffff; width: 100%; }
+    .btn-accent:hover { background: var(--accent-dark); }
+    .hero-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 1.4rem;
+      backdrop-filter: blur(8px);
+    }
+    .hero-card h2 { font-size: 1rem; margin-bottom: 0.9rem; color: #fff; }
+    .stat-list { display: grid; gap: 0.75rem; }
+    .stat {
+      background: rgba(15, 23, 42, 0.25);
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .stat strong { font-size: 0.9rem; }
+    .stat span { font-size: 0.82rem; color: rgba(255, 255, 255, 0.8); }
+    section { padding: 2.75rem 0; }
+    .sec-head { margin-bottom: 1.35rem; }
+    .sec-head span {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .sec-head h2 { font-size: 1.55rem; margin-top: 0.25rem; letter-spacing: -0.02em; }
+    .sec-head p { color: var(--muted); font-size: 0.92rem; margin-top: 0.25rem; }
+    .svc-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 1rem;
     }
-    .card {
+    .svc-card {
       background: var(--card);
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 1.35rem;
+      padding: 1.3rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
-    .card h3 { font-size: 1.05rem; margin-bottom: 0.45rem; }
-    .card p { color: var(--muted); font-size: 0.95rem; }
-    .contact-box {
-      background: var(--card);
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 1.6rem;
+    .svc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .svc-top h3 { font-size: 1.02rem; }
+    .price-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .svc-card p { color: var(--muted); font-size: 0.9rem; }
+    .split {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1.2rem;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.5rem;
+      align-items: start;
     }
-    .label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-    .val { font-weight: 600; margin-top: 0.25rem; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+    .form-grid { display: grid; gap: 0.9rem; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+    input, select {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .info-row { padding: 0.85rem 0; border-bottom: 1px solid var(--border); }
+    .info-row:last-child { border-bottom: none; }
+    .info-lbl { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .info-val { font-weight: 600; margin-top: 0.2rem; }
+    .faq-list { display: grid; gap: 0.75rem; }
+    .faq-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+    }
+    .faq-item summary { font-weight: 600; cursor: pointer; }
+    .faq-item p { color: var(--muted); font-size: 0.92rem; margin-top: 0.6rem; }
+    .upgrade-note {
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.4rem;
+      font-size: 0.92rem;
+    }
+    .upgrade-note strong { color: var(--accent-dark); }
     footer {
-      padding: 2rem 0 2.5rem;
+      padding: 2rem 0 1rem;
       color: var(--muted);
       font-size: 0.85rem;
       text-align: center;
     }
+    .mobile-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 0.65rem 1rem;
+      gap: 0.65rem;
+      z-index: 30;
+    }
+    @media (max-width: 780px) {
+      .hero-grid, .split { grid-template-columns: 1fr; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      .mobile-bar { display: flex; }
+    }
   </style>
 </head>
 <body>
-  <div class="preview-banner">
-    Live Website Preview prepared for <strong>The body zone gym</strong> (Bengaluru)
+  <div class="preview-bar">
+    <strong>Interactive Preview</strong> prepared by VithiPages for <strong>The body zone gym</strong> &middot; Final version includes your real photos, exact pricing &amp; Google reviews.
   </div>
 
   <header>
     <div class="wrap nav">
       <div class="brand">The body zone gym</div>
-      <span class="badge">Bengaluru</span>
+      <nav class="nav-links">
+        <a href="#services">Services</a>
+        <a href="#book">Book</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-cta" href="#book">Book a Free Trial</a>
+      </nav>
     </div>
   </header>
 
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="pill">Gym &amp; Fitness Studio &middot; Bengaluru</span>
+        <h1>The body zone gym</h1>
+        <p>Strength, Conditioning &amp; Guided Coaching. Explore our services, check timings, and send a booking request in one tap.</p>
+        <div class="actions">
+          <a class="btn btn-light" href="#book">Book a Free Trial</a>
+          <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&amp;query=12.9242108,77.6388037" target="_blank" rel="noopener">Get Directions</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <h2>Why Customers Visit Us</h2>
+        <div class="stat-list">
+        <div class="stat">
+          <strong>Free Trial Pass</strong>
+          <span>Visit before joining</span>
+        </div>
+        <div class="stat">
+          <strong>Guided Coaching</strong>
+          <span>Form &amp; progress checks</span>
+        </div>
+        <div class="stat">
+          <strong>Flexible Batches</strong>
+          <span>Morning &amp; evening</span>
+        </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <main class="wrap">
-    <section class="hero">
-      <span class="badge">Strength, Conditioning &amp; Guided Coaching</span>
-      <h1>Welcome to The body zone gym</h1>
-      <p>
-        Serving Bengaluru with reliable, customer-first care. View our key services, check timings,
-        and reach us directly on WhatsApp in one tap.
-      </p>
-      <div class="actions">
-        <a class="btn btn-primary" href="https://wa.me/919980002533?text=Hi%20The%20body%20zone%20gym%2C%20I%20found%20your%20page%20and%20would%20like%20to%20book%20an%20appointment%20/%20inquire." target="_blank" rel="noopener">Book a Free Trial on WhatsApp</a>
-        <a class="btn btn-secondary" href="https://www.google.com/maps/search/?api=1&amp;query=12.9242108,77.6388037" target="_blank" rel="noopener">Get Directions</a>
+    <section id="services">
+      <div class="sec-head">
+        <span>Sample Services &amp; Menu</span>
+        <h2>Popular Offerings</h2>
+        <p>Sample layout below — replaced with your exact service names, prices, and photos in the final site.</p>
+      </div>
+      <div class="svc-grid">
+        <div class="svc-card">
+          <div class="svc-top">
+            <h3>1-Day Trial &amp; Assessment</h3>
+            <span class="price-pill">Free</span>
+          </div>
+          <p>Tour the facility, meet a coach, and get a baseline fitness check.</p>
+        </div>
+        <div class="svc-card">
+          <div class="svc-top">
+            <h3>Monthly Membership</h3>
+            <span class="price-pill">₹1,500+</span>
+          </div>
+          <p>Full access to strength, cardio, and functional training zones.</p>
+        </div>
+        <div class="svc-card">
+          <div class="svc-top">
+            <h3>Personal Transformation</h3>
+            <span class="price-pill">Custom</span>
+          </div>
+          <p>1-on-1 coaching with weekly workout and nutrition check-ins.</p>
+        </div>
+        <div class="svc-card">
+          <div class="svc-top">
+            <h3>Small-Group Conditioning</h3>
+            <span class="price-pill">45 mins</span>
+          </div>
+          <p>High-energy circuit and mobility sessions for every level.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="book">
+      <div class="split">
+        <div class="panel">
+          <div class="sec-head">
+            <span>Instant Booking</span>
+            <h2>Request a Slot</h2>
+            <p>Sends your selected service &amp; preferred time straight to WhatsApp.</p>
+          </div>
+          <form class="form-grid" onsubmit="return sendBooking(event)">
+            <div>
+              <label for="custName">Your Name</label>
+              <input id="custName" type="text" placeholder="Enter your name" required />
+            </div>
+            <div>
+              <label for="svcSelect">Select Service</label>
+              <select id="svcSelect">
+              <option value="1-Day Trial &amp; Assessment">1-Day Trial &amp; Assessment</option>
+              <option value="Monthly Membership">Monthly Membership</option>
+              <option value="Personal Transformation">Personal Transformation</option>
+              <option value="Small-Group Conditioning">Small-Group Conditioning</option>
+              </select>
+            </div>
+            <div>
+              <label for="slotInput">Preferred Day / Time</label>
+              <input id="slotInput" type="text" placeholder="e.g. Tomorrow at 5:30 PM" required />
+            </div>
+            <button class="btn btn-accent" type="submit">Book a Free Trial via WhatsApp</button>
+          </form>
+        </div>
+
+        <div class="panel" id="contact">
+          <div class="sec-head">
+            <span>Location &amp; Hours</span>
+            <h2>Visit The body zone gym</h2>
+          </div>
+          <div class="info-row">
+            <div class="info-lbl">Address</div>
+            <div class="info-val">#998, Sarjapura main road, Koramangala, , Near Agra lake, Bengaluru, Bangalore</div>
+          </div>
+          <div class="info-row">
+            <div class="info-lbl">Phone / WhatsApp</div>
+            <div class="info-val">9980002533</div>
+          </div>
+          <div class="info-row">
+            <div class="info-lbl">Hours</div>
+            <div class="info-val">Mon–Sat · 5:30 AM – 10:00 PM</div>
+          </div>
+          <div class="info-row">
+            <a class="btn btn-accent" href="https://www.google.com/maps/search/?api=1&amp;query=12.9242108,77.6388037" target="_blank" rel="noopener">Open in Google Maps</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="sec-head">
+        <span>Quick Answers</span>
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-list">
+      <details class="faq-item">
+        <summary>Can beginners join?</summary>
+        <p>Absolutely. Every new member gets an orientation and starter routine tailored to their fitness level.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How do I book a trial session?</summary>
+        <p>Use the booking form below to pick a morning or evening slot via WhatsApp.</p>
+      </details>
       </div>
     </section>
 
     <section>
-      <h2 class="section-title">How We Can Help</h2>
-      <div class="grid">
-        <div class="card">
-          <h3>Personal Training</h3>
-          <p>Structured strength and fat-loss programs with weekly tracking.</p>
-        </div>
-        <div class="card">
-          <h3>Group Conditioning</h3>
-          <p>High-energy small-group sessions for all fitness levels.</p>
-        </div>
-        <div class="card">
-          <h3>Trial Pass Booking</h3>
-          <p>Lock in an introductory walkthrough and assessment via WhatsApp.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="contact">
-      <h2 class="section-title">Visit or Contact Us</h2>
-      <div class="contact-box">
-        <div>
-          <div class="label">Address</div>
-          <div class="val">#998, Sarjapura main road, Koramangala, , Near Agra lake, Bengaluru, Bangalore</div>
-        </div>
-        <div>
-          <div class="label">Phone / WhatsApp</div>
-          <div class="val">9980002533</div>
-        </div>
-        <div>
-          <div class="label">Typical Hours</div>
-          <div class="val">Mon–Sat: 5:30 AM – 10:00 PM</div>
-        </div>
+      <div class="upgrade-note">
+        <strong>What gets added in your final live website:</strong> Your real business photos &amp; logo, exact service list/pricing, embedded Google Maps + customer reviews, custom SEO title/meta tags for Bengaluru searches, and removal of this preview banner.
       </div>
     </section>
   </main>
 
   <footer>
-    &copy; The body zone gym &middot; Bengaluru
+    &copy; The body zone gym &middot; Bengaluru, Bengaluru &middot; Preview by VithiPages
   </footer>
+
+  <div class="mobile-bar">
+    <a class="btn btn-accent" style="flex:1" href="https://wa.me/919980002533?text=Hi%20The%20body%20zone%20gym%2C%20I%20visited%20your%20website%20and%20would%20like%20to%20inquire." target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn" style="flex:1;border:1px solid #cbd5e1;color:#0f172a;background:#fff" href="tel:9980002533">Call Now</a>
+  </div>
+
+  <script>
+    function sendBooking(e) {
+      e.preventDefault();
+      var digits = "919980002533";
+      var cust = document.getElementById("custName").value.trim();
+      var svc = document.getElementById("svcSelect").value;
+      var slot = document.getElementById("slotInput").value.trim();
+      var msg = "Hi The body zone gym team, my name is " + cust + ". I would like to book: " + svc + " (" + slot + ").";
+      if (!digits) {
+        alert(msg + "\n(Add your WhatsApp number here in the final site!)");
+        return false;
+      }
+      window.open("https://wa.me/" + digits + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+      return false;
+    }
+  </script>
 </body>
 </html>
